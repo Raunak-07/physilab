@@ -1,0 +1,12 @@
+name: backup
+on: { schedule: [{ cron: "0 20 * * *" }], workflow_dispatch: {} }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump and encrypt
+        run: docker run --rm -e DATABASE_URL postgres:17-alpine sh -c 'pg_dump -Fc "$DATABASE_URL"' > db.dump && gpg --batch --symmetric --passphrase "$KEY" db.dump
+        env: { DATABASE_URL: "${{ secrets.DATABASE_URL }}", KEY: "${{ secrets.BACKUP_KEY }}" }
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with: { name: db-backup, path: db.dump.gpg, retention-days: 14 }
