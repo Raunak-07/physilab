@@ -2,3 +2,4 @@
 2. `docker compose up --build`, then open http://localhost:8080
 
 `client/` web app, `server/` API, `server/src/modules/` calculation, assessment, upload check (not yet wired in), `server/src/reporting/` analytics, `qa/` tests, `prototypes/` earlier standalone screens.
+Frontend deployment setup
