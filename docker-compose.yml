@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: vpl, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?required}", POSTGRES_DB: vpl }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U vpl"], interval: 5s, retries: 10 }
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    env_file: server/.env
+    environment:
+      DATABASE_URL: "postgresql://vpl:${POSTGRES_PASSWORD}@db:5432/vpl"
+      APP_ORIGIN: http://localhost:8080
+      NODE_ENV: development
+      PORT: 4000
+    command: sh -c "npx prisma db push && node prisma/seed.js && node --import tsx src/server.ts"
+    depends_on: { db: { condition: service_healthy } }
+  frontend:
+    build: { context: ., dockerfile: docker/frontend.Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: { pgdata: {} }
