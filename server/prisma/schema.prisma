@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Role {
+  id          Int    @id @default(autoincrement()) @map("role_id")
+  name        String @unique @map("role_name")
+  description String
+  users       User[]
+  permissions RolePermission[]
+  @@map("roles")
+}
+model Permission {
+  id          Int    @id @default(autoincrement()) @map("permission_id")
+  name        String @unique @map("permission_name")
+  description String
+  roles       RolePermission[]
+  @@map("permissions")
+}
+model RolePermission {
+  roleId       Int        @map("role_id")
+  permissionId Int        @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+model User {
+  id            String    @id @default(uuid()) @map("user_id")
+  fullName      String    @map("full_name")
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  roleId        Int       @map("role_id")
+  role          Role      @relation(fields: [roleId], references: [id])
+  accountStatus String    @map("account_status")
+  emailVerified Boolean   @default(false) @map("email_verified")
+  memberId      String    @map("member_id")
+  institution   String
+  department    String
+  failedLogins  Int       @default(0) @map("failed_logins")
+  lockedUntil   DateTime? @map("locked_until")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  @@map("users")
+}
+model Session {
+  id              String   @id @default(uuid()) @map("session_id")
+  userId          String   @map("user_id")
+  tokenHash       String   @unique @map("token_hash")
+  refreshHash     String   @unique @map("refresh_hash")
+  prevRefreshHash String?  @map("prev_refresh_hash")
+  remember        Boolean
+  expiresAt       DateTime @map("expires_at")
+  refreshUntil    DateTime @map("refresh_until")
+  createdAt       DateTime @default(now()) @map("created_at")
+  @@index([userId])
+  @@map("sessions")
+}
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @map("token_id")
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  @@map("password_reset_tokens")
+}
+model VerificationToken {
+  id        String    @id @default(uuid()) @map("token_id")
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  @@map("verification_tokens")
+}
+model FacultyStudent {
+  facultyId String @map("faculty_id")
+  studentId String @map("student_id")
+  @@id([facultyId, studentId])
+  @@map("faculty_students")
+}
+model AuditLog {
+  id        String   @id @default(uuid())
+  event     String
+  userId    String?  @map("user_id")
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("audit_logs")
+}
+model Experiment {
+  id      String @id
+  content Json
+  @@map("experiments")
+}
+model ExperimentSession {
+  id           String    @id @default(uuid())
+  studentId    String    @map("student_id")
+  experimentId String    @map("experiment_id")
+  status       String
+  parameters   Json
+  startedAt    DateTime  @map("started_at")
+  completedAt  DateTime? @map("completed_at")
+  lastActivityAt DateTime @map("last_activity_at")
+  @@index([studentId])
+  @@map("experiment_sessions")
+}
+model Reading {
+  id           String   @id @default(uuid())
+  sessionId    String   @map("session_id")
+  studentId    String   @map("student_id")
+  experimentId String   @map("experiment_id")
+  number       Int
+  parameters   Json
+  measured     Json
+  units        Json
+  createdAt    DateTime @map("created_at")
+  @@unique([sessionId, number])
+  @@map("readings")
+}
+model Assessment {
+  id                  String   @id @default(uuid())
+  sessionId           String   @unique @map("session_id")
+  studentId           String   @map("student_id")
+  experimentId        String   @map("experiment_id")
+  totalMarks          Float    @map("total_marks")
+  marks               Float
+  accuracy            Float
+  readingAccuracy     Float    @map("reading_accuracy")
+  calculationAccuracy Float    @map("calculation_accuracy")
+  graphEvaluation     String   @map("graph_evaluation")
+  correct             Boolean
+  feedback            Json
+  submittedAt         DateTime @map("submitted_at")
+  @@index([studentId])
+  @@map("assessments")
+}
+model Calculation {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  output    Json
+  stale     Boolean  @default(false)
+  createdAt DateTime @map("created_at")
+  @@index([sessionId])
+  @@map("calculations")
+}
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  type      String
+  message   String
+  createdAt DateTime @map("created_at")
+  @@index([userId])
+  @@map("notifications")
+}
+model Review {
+  id           String   @id @default(uuid())
+  assessmentId String   @map("assessment_id")
+  facultyId    String   @map("faculty_id")
+  comment      String
+  createdAt    DateTime @map("created_at")
+  @@index([assessmentId])
+  @@map("reviews")
+}
+model ExperimentSetting {
+  id      String  @id
+  enabled Boolean
+  @@map("experiment_settings")
+}
+model Institution {
+  id     String  @id @default(uuid())
+  name   String  @unique
+  active Boolean
+  @@map("institutions")
+}
+model Setting {
+  id    String @id
+  value String
+  @@map("settings")
+}
+model ReadingRevision {
+  id        String   @id @default(uuid())
+  readingId String   @map("reading_id")
+  sessionId String   @map("session_id")
+  userId    String   @map("user_id")
+  action    String
+  previous  Json
+  createdAt DateTime @map("created_at")
+  @@index([sessionId])
+  @@map("reading_revisions")
+}
+model Graph {
+  id        String   @id @default(uuid())
+  sessionId String   @unique @map("session_id")
+  studentId String   @map("student_id")
+  config    Json
+  points    Json
+  updatedAt DateTime @map("updated_at")
+  @@map("graphs")
+}

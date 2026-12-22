@@ -1,0 +1,16 @@
+import { z } from 'zod';
+import { EXPERIMENTS } from '../config/experiments.ts';
+const experimentId = z.string().refine(id => Object.hasOwn(EXPERIMENTS, id), 'Unknown experiment');
+const values = z.record(z.number().finite());
+export const start = z.object({ experimentId, parameters: values.default({}) });
+export const update = z.object({ parameters: values }).strict();
+export const reading = z.object({ parameters: values, measured: values }).strict();
+export const calculate = z.object({ experimentId, inputs: values });
+export const evaluate = z.object({ sessionId: z.string().uuid(), answer: z.number().finite(), graph: z.array(z.object({ x: z.number(), y: z.number() })).max(100).optional() });
+export const profile = z.object({ fullName: z.string().trim().min(2).max(120), department: z.string().trim().min(2).max(120), institution: z.string().trim().min(2).max(120), memberId: z.string().trim().min(2).max(120) }).partial().strict();
+export const review = z.object({ comment: z.string().trim().min(2).max(2000) });
+export const toggle = z.object({ enabled: z.boolean() });
+export const institution = z.object({ name: z.string().trim().min(2).max(120) });
+export const config = z.object({ minReadings: z.number().int().min(1).max(20) });
+export const experimentText = z.object({ description: z.string().min(2).max(500), aim: z.string().min(2).max(500), theory: z.string().min(2).max(3000), apparatus: z.array(z.string().max(120)).max(30), procedure: z.array(z.string().max(500)).max(30) }).partial().strict();
+export const graph = z.object({ config: z.object({ title: z.string().max(120), x: z.string().max(60), y: z.string().max(60) }).strict(), points: z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).max(100) }).strict();

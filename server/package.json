@@ -1,0 +1,30 @@
+{
+ "name": "physlab-server",
+ "type": "module",
+ "scripts": {
+  "dev": "node --env-file=.env --import tsx --watch src/server.ts",
+  "start": "node --env-file=.env --import tsx src/server.ts",
+  "db": "prisma db push && node --env-file=.env prisma/seed.js",
+  "test": "node --import tsx --test test/auth.test.js test/workflow.test.ts test/schema.test.js"
+ },
+ "dependencies": {
+  "@prisma/client": "^6.19.0",
+  "argon2": "^0.41.1",
+  "cookie-parser": "^1.4.7",
+  "express": "^4.21.2",
+  "express-rate-limit": "^7.5.0",
+  "helmet": "^8.0.0",
+  "nodemailer": "^7.0.11",
+  "zod": "^3.24.1",
+  "cors": "^2.8.5",
+  "tsx": "^4.19.2",
+  "zod-to-json-schema": "^3.24.1",
+  "exceljs": "^4.4.0",
+  "pdfkit": "^0.15.0"
+ },
+ "devDependencies": {
+  "prisma": "^6.19.0",
+  "typescript": "^5.7.3",
+  "@types/node": "^22.10.0"
+ }
+}
